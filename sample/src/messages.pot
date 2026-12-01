@@ -8,7 +8,6 @@ msgid ""
 msgstr ""
 "Project-Id-Version: sample\n"
 "Report-Msgid-Bugs-To: \n"
-""
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,13 +18,12 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 
-#: src/main/kotlin/main.kt:23
+#: src/main/kotlin/main.kt:24
 msgid "Hello world!"
 msgstr ""
 
-#: src/main/kotlin/main.kt:23
-#: src/main/kotlin/main.kt:24
 #: src/main/kotlin/main.kt:25
+#: src/main/kotlin/main.kt:26
 msgid "You have a message"
 msgid_plural "You have {0} messages"
 msgstr[0] ""

@@ -1,11 +1,11 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
-    id("name.kropp.kotlinx-gettext") version "0.7.0"
+    id("io.github.ssimco.kotlinx-gettext") version "0.8.0"
 }
 
 dependencies {
     implementation(kotlin("stdlib"))
-    implementation("name.kropp.kotlinx-gettext:kotlinx-gettext-jvm:0.7.0")
+    implementation("io.github.ssimco:kotlinx-gettext-jvm:0.8.0")
 }
 
 gettext {
