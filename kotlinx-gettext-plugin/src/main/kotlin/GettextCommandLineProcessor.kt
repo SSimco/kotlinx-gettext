@@ -33,11 +33,13 @@ class GettextCommandLineProcessor : CommandLineProcessor {
         private const val OPTION_POT_FILE = "potFile"
         private const val OPTION_OVERWRITE = "overwrite"
         private const val OPTION_KEYWORD = "keyword"
+        private const val OPTION_OMIT_HEADER = "omitHeader"
 
         val ARG_BASE_DIR = CompilerConfigurationKey<String>(OPTION_BASE_DIR)
         val ARG_OVERWRITE = CompilerConfigurationKey<Boolean>(OPTION_OVERWRITE)
         val ARG_POT_FILE = CompilerConfigurationKey<String>(OPTION_POT_FILE)
         val ARG_KEYWORDS = CompilerConfigurationKey<List<String>>(OPTION_KEYWORD)
+        val ARG_OMIT_HEADER = CompilerConfigurationKey<Boolean>(OPTION_OMIT_HEADER)
     }
 
     override val pluginId: String = KOTLIN_PLUGIN_ID
@@ -67,6 +69,12 @@ class GettextCommandLineProcessor : CommandLineProcessor {
             description = "method name to look for in xgettext format",
             allowMultipleOccurrences = true,
             required = false
+        ),
+        CliOption(
+            optionName = OPTION_OMIT_HEADER,
+            valueDescription = "boolean",
+            description = "write the .pot file without the header entry",
+            required = false,
         )
     )
 
@@ -79,6 +87,7 @@ class GettextCommandLineProcessor : CommandLineProcessor {
             OPTION_BASE_DIR -> configuration.put(ARG_BASE_DIR, value)
             OPTION_POT_FILE -> configuration.put(ARG_POT_FILE, value)
             OPTION_OVERWRITE -> configuration.put(ARG_OVERWRITE, value.toBooleanStrictOrNull() ?: false)
+            OPTION_OMIT_HEADER -> configuration.put(ARG_OMIT_HEADER, value.toBooleanStrictOrNull() ?: false)
             // ;COMMA; - magic separator used instead of comma, because comma is used by compiler
             // see KotlinxGettextGradlePlugin.kt
             OPTION_KEYWORD -> configuration.add(ARG_KEYWORDS, value.replace(";COMMA;", ","))

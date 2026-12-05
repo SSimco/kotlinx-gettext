@@ -26,11 +26,22 @@ class PoFile(
     val entries: List<PoEntry>,
     val header: PoEntry = DEFAULT_POT_HEADER
 ) {
-    fun write(out: OutputStream) {
+    /**
+     * Writes the file to [out].
+     * When [includeHeader] is `false`, the output starts with the first entry.
+     */
+    fun write(out: OutputStream, includeHeader: Boolean = true) {
         PrintStream(out, false, Charsets.UTF_8).use { writer ->
-            writer.println(header)
-            for (message in entries) {
-                writer.println()
+            if (includeHeader) {
+                writer.println(header)
+                if (entries.isNotEmpty()) {
+                    writer.println()
+                }
+            }
+            entries.forEachIndexed { index, message ->
+                if (index > 0) {
+                    writer.println()
+                }
                 message.write(writer)
             }
         }

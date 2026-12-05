@@ -30,6 +30,7 @@ class GettextIrGenerationExtension(
     private val keywords: List<String>,
     private val basePath: File,
     private val overwrite: Boolean,
+    private val omitHeader: Boolean,
     private val potFile: File,
 ) : IrGenerationExtension {
     override fun generate(moduleFragment: IrModuleFragment, pluginContext: IrPluginContext) {
@@ -77,7 +78,7 @@ class GettextIrGenerationExtension(
             "[gettext] Writing ${poFile.entries.size} entries to $potFile"
         )
         potFile.outputStream().use {
-            poFile.write(it)
+            poFile.write(it, includeHeader = !omitHeader)
         }
     }
 }

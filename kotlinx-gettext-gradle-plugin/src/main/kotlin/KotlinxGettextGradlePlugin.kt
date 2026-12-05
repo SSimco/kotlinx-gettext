@@ -28,7 +28,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 const val KOTLIN_PLUGIN_ID = "io.github.ssimco.kotlinx-gettext"
 const val KOTLIN_PLUGIN_GROUP = "io.github.ssimco"
 const val KOTLIN_PLUGIN_NAME = "kotlinx-gettext-plugin"
-const val KOTLIN_PLUGIN_VERSION = "0.8.0"
+const val KOTLIN_PLUGIN_VERSION = "0.8.1"
 
 @Suppress("unused")
 class KotlinxGettextGradlePlugin : KotlinCompilerPluginSupportPlugin {
@@ -64,6 +64,7 @@ class KotlinxGettextGradlePlugin : KotlinCompilerPluginSupportPlugin {
                 SubpluginOption(key = "baseDir", value = extension.baseDir.get().asFile.path),
                 SubpluginOption(key = "potFile", value = extension.potFile.get().asFile.path),
                 SubpluginOption(key = "overwrite", value = extension.overwrite.get().toString()),
+                SubpluginOption(key = "omitHeader", value = extension.omitHeader.get().toString()),
                 // ;COMMA; - magic separator used instead of comma, because comma is used by compiler
                 // see GettextCommandLineProcessor.kt
             ) + extension.keywords.get().map { SubpluginOption(key = "keyword", value = it.replace(",", ";COMMA;")) }

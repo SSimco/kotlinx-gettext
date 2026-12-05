@@ -19,8 +19,10 @@ package io.github.ssimco.kotlinx.gettext
 
 import com.tschuchort.compiletesting.JvmCompilationResult
 import com.tschuchort.compiletesting.KotlinCompilation
+import com.tschuchort.compiletesting.PluginOption
 import com.tschuchort.compiletesting.SourceFile
 import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
+import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import java.io.File
 import kotlin.test.assertEquals
@@ -201,10 +203,84 @@ fun trc(ctx: String, text: String) {}
         assertEquals("$DEFAULT_POT_HEADER\n\n#: main.kt:2\nmsgid \"C:\\\\new\\tpath\"\nmsgstr \"\"\n", potFile)
     }
 
-    private fun compile(vararg sourceFile: SourceFile, defaultKeywords: List<String> = listOf("tr")): JvmCompilationResult {
+    @Test
+    fun omitHeader() {
+        val result = compile(SourceFile.kotlin("main.kt", """
+    fun main() {
+      tr("Hello, World!")
+    }
+    fun tr(text: String) {}
+            """.trimIndent()
+            ),
+            omitHeader = true
+        )
+
+        assertEquals(KotlinCompilation.ExitCode.OK, result.exitCode)
+
+        val potFile = File(result.outputDirectory.parentFile, "i18n.pot").readText()
+        assertEquals("#: main.kt:2\nmsgid \"Hello, World!\"\nmsgstr \"\"\n", potFile)
+    }
+
+    @Test
+    fun omitHeaderWhenMerging() {
+        val potFile = File(createTempDirectory("gettext").toFile(), "i18n.pot")
+        try {
+            val first = compile(SourceFile.kotlin("first.kt", """
+    fun first() {
+      tr("First")
+    }
+    fun tr(text: String) {}
+                """.trimIndent()
+                ),
+                omitHeader = true,
+                potFile = potFile
+            )
+            assertEquals(KotlinCompilation.ExitCode.OK, first.exitCode)
+
+            val second = compile(SourceFile.kotlin("second.kt", """
+    fun second() {
+      tr("Second")
+    }
+    fun tr(text: String) {}
+                """.trimIndent()
+                ),
+                omitHeader = true,
+                potFile = potFile
+            )
+            assertEquals(KotlinCompilation.ExitCode.OK, second.exitCode)
+
+            assertEquals(
+                "#: first.kt:2\nmsgid \"First\"\nmsgstr \"\"\n\n#: second.kt:2\nmsgid \"Second\"\nmsgstr \"\"\n",
+                potFile.readText()
+            )
+        } finally {
+            potFile.parentFile.deleteRecursively()
+        }
+    }
+
+    /**
+     * Compiles [sourceFile] with the gettext plugin.
+     * Without [omitHeader], the plugin gets its settings from the registrar constructor.
+     * With [omitHeader], the plugin also gets them as command line options,
+     * which then include the required `potFile` and `overwrite` options.
+     */
+    private fun compile(
+        vararg sourceFile: SourceFile,
+        defaultKeywords: List<String> = listOf("tr"),
+        omitHeader: Boolean? = null,
+        potFile: File? = null,
+    ): JvmCompilationResult {
         return KotlinCompilation().apply {
             sources = sourceFile.toList()
             compilerPluginRegistrars = listOf(GettextCompilerPluginRegistrar(File(workingDir, "i18n.pot").absolutePath, defaultKeywords))
+            if (omitHeader != null) {
+                commandLineProcessors = listOf(GettextCommandLineProcessor())
+                pluginOptions = listOf(
+                    PluginOption(KOTLIN_PLUGIN_ID, "potFile", (potFile ?: File(workingDir, "i18n.pot")).absolutePath),
+                    PluginOption(KOTLIN_PLUGIN_ID, "overwrite", "false"),
+                    PluginOption(KOTLIN_PLUGIN_ID, "omitHeader", omitHeader.toString()),
+                )
+            }
             inheritClassPath = true
         }.compile()
     }

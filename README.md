@@ -17,7 +17,7 @@ The project consists of several parts:
 
 ### Library
 
-Add the `"io.github.ssimco:kotlinx-gettext:0.8.0"` to the dependencies of your project.
+Add the `"io.github.ssimco:kotlinx-gettext:0.8.1"` to the dependencies of your project.
 The library is available on [Maven Central](https://central.sonatype.com/artifact/io.github.ssimco/kotlinx-gettext).
 
 Load translated strings and apply translations using an instance of `I18n` class.
@@ -54,7 +54,7 @@ Apply Gradle plugin to extract strings and setup `gettext` task:
 
 ```kotlin
 plugins {
-  id("io.github.ssimco.kotlinx-gettext") version "0.8.0"
+  id("io.github.ssimco.kotlinx-gettext") version "0.8.1"
 }
 
 gettext {

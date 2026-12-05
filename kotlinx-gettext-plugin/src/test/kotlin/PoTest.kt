@@ -45,6 +45,54 @@ class PoTest {
     }
 
     @Test
+    fun `write without header and no entries`() {
+        val out = ByteArrayOutputStream()
+        PoFile(emptyList()).write(out, includeHeader = false)
+        assertEquals("", out.toString())
+    }
+
+    @Test
+    fun `write without header and single entry`() {
+        val out = ByteArrayOutputStream()
+        PoFile(listOf(entry("message-id"))).write(out, includeHeader = false)
+        assertEquals("msgid \"message-id\"\nmsgstr \"\"\n", out.toString())
+    }
+
+    @Test
+    fun `write without header and two entries`() {
+        val out = ByteArrayOutputStream()
+        PoFile(listOf(entry("first"), entry("second"))).write(out, includeHeader = false)
+        assertEquals("msgid \"first\"\nmsgstr \"\"\n\nmsgid \"second\"\nmsgstr \"\"\n", out.toString())
+    }
+
+    @Test
+    fun `update header-less file without header`() {
+        val s = "#: a.kt:1\nmsgid \"message-id\"\nmsgstr \"\"\n"
+        val updated = PoFile.read(s.byteInputStream()).update(
+            listOf(
+                entry("message-id", references = listOf("b.kt:2")),
+                entry("new-id", references = listOf("c.kt:3")),
+            )
+        )
+        val out = ByteArrayOutputStream()
+        updated.write(out, includeHeader = false)
+
+        assertEquals(
+            "#: a.kt:1\n#: b.kt:2\nmsgid \"message-id\"\nmsgstr \"\"\n\n#: c.kt:3\nmsgid \"new-id\"\nmsgstr \"\"\n",
+            out.toString()
+        )
+    }
+
+    @Test
+    fun `update drops existing header when written without header`() {
+        val updated = PoFile.read(multilineHeader.byteInputStream()).update(listOf(entry("message-id", references = listOf("main.kt:2"))))
+        val out = ByteArrayOutputStream()
+        updated.write(out, includeHeader = false)
+
+        assertEquals("#: main.kt:2\nmsgid \"message-id\"\nmsgstr \"\"\n", out.toString())
+    }
+
+    @Test
     fun `read simple entry`() {
         val s = "$DEFAULT_POT_HEADER\n\nmsgid \"message-id\"\nmsgstr \"\"\n"
         val po = PoFile.read(s.byteInputStream())
@@ -251,4 +299,7 @@ class PoTest {
         |""".trimMargin()
 
     private val empty = PoEntry(emptyList(), emptyList(), emptyList(), null, emptyList(), null, "", null, emptyList())
+
+    private fun entry(text: String, references: List<String> = emptyList()) =
+        PoEntry(emptyList(), emptyList(), references, null, emptyList(), null, text, null, emptyList())
 }

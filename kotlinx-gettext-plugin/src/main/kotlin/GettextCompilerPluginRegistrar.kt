@@ -58,10 +58,11 @@ class GettextCompilerPluginRegistrar(
         messageCollector.report(CompilerMessageSeverity.INFO, "Extracting strings to pot file $file")
 
         val overwrite = configuration.getBoolean(GettextCommandLineProcessor.ARG_OVERWRITE)
+        val omitHeader = configuration.getBoolean(GettextCommandLineProcessor.ARG_OMIT_HEADER)
         val keywords = configuration.getList(GettextCommandLineProcessor.ARG_KEYWORDS).ifEmpty { defaultKeywords }
         val basePath = configuration.get(GettextCommandLineProcessor.ARG_BASE_DIR)?.let(::File) ?: File("")
 
-        val extension = GettextIrGenerationExtension(messageCollector, keywords, basePath, overwrite, file)
+        val extension = GettextIrGenerationExtension(messageCollector, keywords, basePath, overwrite, omitHeader, file)
 
         IrGenerationExtension.registerExtension(extension)
     }

@@ -49,6 +49,12 @@ open class GettextGradleExtension(objects: ObjectFactory, projectLayout: Project
     val overwrite = objects.property(Boolean::class.java).convention(false)
 
     /**
+     * Writes the .pot file without the header entry.
+     * It is **off** by default.
+     */
+    val omitHeader = objects.property(Boolean::class.java).convention(false)
+
+    /**
      * Method names to search for. Uses gettext keywords format.
      * Default is `tr`.
      */
