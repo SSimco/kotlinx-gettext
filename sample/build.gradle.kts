@@ -1,11 +1,15 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
-    id("io.github.ssimco.kotlinx-gettext") version "0.8.0"
+    alias(libs.plugins.kotlinx.gettext)
+    application
 }
 
 dependencies {
-    implementation(kotlin("stdlib"))
-    implementation("io.github.ssimco:kotlinx-gettext-jvm:0.8.0")
+    implementation(libs.kotlinx.gettext)
+}
+
+application {
+    mainClass.set("MainKt")
 }
 
 gettext {

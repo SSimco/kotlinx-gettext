@@ -12,9 +12,6 @@ plugins {
 }
 
 allprojects {
-    group = "io.github.ssimco"
-    version = "0.8.1"
-
     repositories {
         mavenCentral()
     }
@@ -35,7 +32,12 @@ allprojects {
     }
 }
 
+// Only the subprojects are published.
+// The root project has no group, so it does not clash with the kotlinx-gettext library
+// when the sample build includes this build.
 subprojects {
+    group = "io.github.ssimco"
+
     plugins.withId("com.vanniktech.maven.publish") {
         extensions.configure<MavenPublishBaseExtension> {
             pom {

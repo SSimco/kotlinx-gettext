@@ -45,7 +45,9 @@ On JVM, `Gettext.load` also accepts a `java.util.Locale`, such as `java.util.Loc
 The `MessageFormat` helpers, such as `i18n.tr("{0,number} files", count)`,
 format numbers and dates with the catalog locale.
 
-See `sample` module for a full example. Refer to [GNU gettext documentation](https://www.gnu.org/software/gettext/)
+See the `sample` directory for a full example.
+It builds against the code in this repository, so run it from the repository root with `./gradlew -p sample run`.
+Refer to [GNU gettext documentation](https://www.gnu.org/software/gettext/)
 for more details.
 
 ### Translation
